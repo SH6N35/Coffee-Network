@@ -34,11 +34,71 @@ A segmented small business network built in Cisco Packet Tracer for a retail cof
 
 *Note: All DHCP pools assign `8.8.8.8` as the primary DNS server.*
 
+### Switch VLAN & Trunk Verification (`CoffeeShop-SW`)
+
+![Switch VLAN Database](VLANS.png)
+
+![Switch Interfaces Brief](Interfaces.png)
+
+![Switch Trunk Configuration](Trunk.png)
+
 ---
+
+## Router & DHCP Configuration (`CoffeeShop-RTR`)
+
+### Subinterface & DHCP Pool Verification
+
+![Router Interfaces Brief](RTR%20Config.png)
+
+![DHCP Pool Status](DHCP%20Pool.png)
 
 ## Security & Traffic Filtering
 
 ### Extended ACL (`GUEST_RESTRICTIONS`)
 Applied inbound on `GigabitEthernet0/1.30` (`GUEST_WIFI_GATEWAY`) to prevent guest clients from reaching internal corporate, POS, or network infrastructure subnets while preserving DHCP lease acquisition and internet access:
 
-![Coffee Shop Network Topology](GuestWifiACL.png)
+![[Guest Wi-Fi Extended ACL](GuestWifiACL.png)
+
+<details>
+<summary>Click to view full Router Running Configuration</summary>
+
+```ios
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp excluded-address 192.168.20.1 192.168.20.20
+ip dhcp excluded-address 192.168.30.1 192.168.30.20
+!
+ip dhcp pool MANAGEMENT_OFFICE
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool POS
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool GUEST_WIFI
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 8.8.8.8
+!
+interface GigabitEthernet0/1.10
+ description MANAGEMENT_OFFICE_GATEWAY
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface GigabitEthernet0/1.20
+ description POS_GATEWAY
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+interface GigabitEthernet0/1.30
+ description GUEST_WIFI_GATEWAY
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip access-group GUEST_RESTRICTIONS in
+!
+interface GigabitEthernet0/1.99
+ description NETWORK_MANAGEMENT_GATEWAY
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
