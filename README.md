@@ -57,7 +57,7 @@ A segmented small business network built in Cisco Packet Tracer for a retail cof
 ### Extended ACL (`GUEST_RESTRICTIONS`)
 Applied inbound on `GigabitEthernet0/1.30` (`GUEST_WIFI_GATEWAY`) to prevent guest clients from reaching internal corporate, POS, or network infrastructure subnets while preserving DHCP lease acquisition and internet access:
 
-![[Guest Wi-Fi Extended ACL](GuestWifiACL.png)
+![Guest Wi-Fi Extended ACL](GuestWifiACL.png)
 
 <details>
 <summary>Click to view full Router Running Configuration</summary>
@@ -102,3 +102,42 @@ interface GigabitEthernet0/1.99
  description NETWORK_MANAGEMENT_GATEWAY
  encapsulation dot1Q 99
  ip address 192.168.99.1 255.255.255.0
+```
+</details>
+## Guest Wireless Deployment & Connectivity Testing
+
+### Access Point Configuration (`Guest WiFi`)
+Configured the dedicated `AccessPoint-PT` on Port 1 to broadcast the public guest wireless network onto VLAN 30 (`192.168.30.0/24`):
+* **SSID:** `CoffeeShopGuest`
+* **Radio Band & Channel:** 2.4 GHz (Channel 6) with 140m coverage range
+* **Security & Encryption:** `WPA2-PSK` using `AES` encryption (`CoffeeGuest2026!`)
+
+![Access Point Wireless Configuration](GuestWifiConfig.png)
+
+### Guest Laptop Connectivity & DHCP Verification
+Connected `Guest 1` and `Guest 2` wireless laptops to `CoffeeShopGuest` using the WPA2-PSK passphrase and verified:
+* **Wireless Association:** Both endpoints successfully authenticated and established active 2.4 GHz links to the Access Point.
+* **Dynamic IP Assignment:** Both laptops received DHCP leases from the `GUEST_WIFI` pool (`192.168.30.21+`) with default gateway `192.168.30.1` and DNS `8.8.8.8`.
+* **Traffic Isolation:** Confirmed internet reachability while verifying that pings/connections to internal VLAN 10, VLAN 20, and VLAN 99 hosts are blocked by `GUEST_RESTRICTIONS`.
+
+![Guest Laptop Wireless Connectivity](Wireless%20Connectivity.png)
+
+---
+
+## Static Endpoint & Peripheral Configuration
+
+To prevent IP address conflicts and ensure reliable network printing across restarts, static IPv4 addresses were assigned within the `.1–.20` DHCP exclusion ranges on their respective VLANs:
+
+### Office Printer (`VLAN 10 - MANAGEMENT_OFFICE`)
+* **IPv4 Address:** `192.168.10.10/24`
+* **Default Gateway:** `192.168.10.1`
+* **DNS Server:** `8.8.8.8`
+
+![Office Printer Static Configuration](Office%20printer%20config.png)
+
+### POS Receipt Printer (`VLAN 20 - POS`)
+* **IPv4 Address:** `192.168.20.10/24`
+* **Default Gateway:** `192.168.20.1`
+* **DNS Server:** `8.8.8.8`
+
+![Receipt Printer Static Configuration](Reciept%20Printer%20Config.png)
